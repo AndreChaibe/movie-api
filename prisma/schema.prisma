@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Genre {
+  id     Int      @id @default(autoincrement())
+  name   String   @db.VarChar(255)
+  movies Movie[]
+
+  @@map("genres")
+}
+
+model Language {
+  id     Int      @id @default(autoincrement())
+  name   String   @db.VarChar(255)
+  movies Movie[]
+
+  @@map("languages")
+}
+
+model Movie {
+  id          Int       @id @default(autoincrement())
+  title       String    @db.VarChar(255)
+  releaseDate DateTime? @map("release_date") @db.Date
+  genreId     Int       @map("genre_id")
+  languageId  Int       @map("language_id")
+  oscarCount  Int?     @map("oscar_count") @default(0)
+  genres       Genre    @relation(fields: [genreId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  languages    Language @relation(fields: [languageId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("movies")
+}
